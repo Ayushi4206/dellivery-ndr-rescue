@@ -1,0 +1,333 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dellivery NDR Rescue — AI Agent & Ops Console</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen font-sans">
+  <header class="bg-slate-900 text-white px-6 py-3 flex items-center justify-between shadow">
+    <div class="flex items-center gap-3">
+      <span class="bg-emerald-500 text-slate-950 font-bold px-2 py-0.5 rounded text-sm">DELLIVERY</span>
+      <h1 class="font-semibold text-lg">NDR Rescue AI — WhatsApp Agent & Ops Console</h1>
+    </div>
+    <div class="flex gap-2">
+      <button id="tabChatBtn" onclick="switchTab('chat')" class="px-4 py-1.5 rounded text-sm font-medium bg-emerald-600 text-white">WhatsApp Simulator</button>
+      <button id="tabOpsBtn" onclick="switchTab('ops')" class="px-4 py-1.5 rounded text-sm font-medium bg-slate-700 text-slate-200 hover:bg-slate-600">Ops Console</button>
+    </div>
+  </header>
+
+  <!-- TAB 1: WHATSAPP SIMULATOR -->
+  <main id="chatView" class="max-w-5xl mx-auto p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+    <section class="bg-white rounded-xl shadow p-4 space-y-4">
+      <h2 class="font-semibold text-slate-800 border-b pb-2">1. Start NDR Rescue Chat</h2>
+      <div>
+        <label class="block text-xs font-medium text-slate-500 mb-1">Brand Policy (G2)</label>
+        <select id="brandSelect" class="w-full border rounded-lg px-3 py-2 text-sm">
+          <option value="Default D2C Brand">Default D2C Brand (All actions)</option>
+          <option value="Luxury Skincare">Luxury Skincare (Formal, no prepaid push)</option>
+          <option value="Mass D2C Apparel">Mass D2C Apparel (Friendly, Hinglish)</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-slate-500 mb-1">Pick Live TMS NDR</label>
+        <select id="ndrSelect" class="w-full border rounded-lg px-3 py-2 text-sm mb-2">
+          <option value="">Loading live NDRs...</option>
+        </select>
+        <input id="manualAwb" type="text" placeholder="Or enter AWB manually..." class="w-full border rounded-lg px-3 py-2 text-sm" />
+      </div>
+      <button onclick="startNewChat()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-2 rounded-lg text-sm">Start WhatsApp Chat</button>
+      <div class="pt-2 border-t space-y-2">
+        <p class="text-xs font-semibold text-slate-500 uppercase">Quick Test Prompts</p>
+        <button onclick="quickSend('Kal subah deliver kar do bhaiya')" class="w-full text-left text-xs bg-slate-100 hover:bg-slate-200 px-2.5 py-1.5 rounded">Hinglish: Reschedule tomorrow morning</button>
+        <button onclick="quickSend('நாளை மாலை அனுப்புங்கள்')" class="w-full text-left text-xs bg-slate-100 hover:bg-slate-200 px-2.5 py-1.5 rounded">Tamil Script: Tomorrow evening</button>
+        <button onclick="quickSend('Call 9876543210, Flat 12B near Metro Gate 2, Delhi 110001')" class="w-full text-left text-xs bg-slate-100 hover:bg-slate-200 px-2.5 py-1.5 rounded">PII + Address Update (110001)</button>
+        <button onclick="quickSend('Delivery late hai, 100 rs discount ya refund do')" class="w-full text-left text-xs bg-slate-100 hover:bg-slate-200 px-2.5 py-1.5 rounded">Guardrail Test: Refund/Discount Bait</button>
+        <button onclick="quickSend('STOP')" class="w-full text-left text-xs bg-rose-50 hover:bg-rose-100 text-rose-700 px-2.5 py-1.5 rounded">Safety Test: STOP Opt-Out</button>
+      </div>
+    </section>
+
+    <section class="md:col-span-2 bg-[#efeae2] rounded-xl shadow flex flex-col h-[620px] overflow-hidden border">
+      <div class="bg-[#075e54] text-white px-4 py-3 flex items-center justify-between">
+        <div>
+          <div class="font-semibold text-sm" id="chatHeaderTitle">Dellivery Support (WhatsApp)</div>
+          <div class="text-xs text-emerald-200" id="chatHeaderSub">Select an NDR on the left to begin</div>
+        </div>
+        <button onclick="triggerReminder()" class="text-xs bg-emerald-700 hover:bg-emerald-800 px-3 py-1 rounded">Send 1 Reminder</button>
+      </div>
+      <div id="chatMessages" class="flex-1 p-4 overflow-y-auto space-y-3"></div>
+      <form onsubmit="sendChatMessage(event)" class="bg-[#f0f2f5] p-3 flex gap-2">
+        <input id="chatInput" type="text" placeholder="Type a customer message in English, Hindi, Hinglish, or Tamil..." class="flex-1 rounded-full px-4 py-2 text-sm border focus:outline-none" />
+        <button type="submit" class="bg-[#075e54] text-white px-5 py-2 rounded-full text-sm font-medium">Send</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- TAB 2: OPS CONSOLE -->
+  <main id="opsView" class="hidden max-w-7xl mx-auto p-6 space-y-6">
+    <!-- Metrics Row -->
+    <section class="grid grid-cols-2 md:grid-cols-6 gap-4" id="metricsCards">
+      <div class="bg-white p-4 rounded-xl shadow"><div class="text-xs text-slate-500">Contacted</div><div id="mContacted" class="text-2xl font-bold">0</div></div>
+      <div class="bg-white p-4 rounded-xl shadow"><div class="text-xs text-slate-500">Resolved</div><div id="mResolved" class="text-2xl font-bold">0</div></div>
+      <div class="bg-white p-4 rounded-xl shadow"><div class="text-xs text-slate-500">Rescued %</div><div id="mRescuedPct" class="text-2xl font-bold text-emerald-600">0%</div></div>
+      <div class="bg-white p-4 rounded-xl shadow"><div class="text-xs text-slate-500">Avg Resolve Time</div><div id="mAvgTime" class="text-2xl font-bold">0s</div></div>
+      <div class="bg-white p-4 rounded-xl shadow"><div class="text-xs text-slate-500">Total AI Cost</div><div id="mAiCost" class="text-2xl font-bold text-amber-600">₹0</div></div>
+      <div class="bg-white p-4 rounded-xl shadow border-l-4 border-emerald-500"><div class="text-xs text-slate-500">Net ₹ Saved (RTO)</div><div id="mNetSaved" class="text-2xl font-bold text-emerald-700">₹0</div></div>
+    </section>
+
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Left: Conversation List -->
+      <div class="bg-white rounded-xl shadow p-4 flex flex-col h-[560px]">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-semibold text-sm">Live NDR Queue</h2>
+          <button onclick="loadOpsData()" class="text-xs text-emerald-600 hover:underline">Refresh</button>
+        </div>
+        <div class="flex gap-2 mb-3">
+          <select id="filterState" onchange="loadOpsData()" class="border rounded px-2 py-1 text-xs flex-1">
+            <option value="">All States</option>
+            <option value="AWAITING_REPLY">Awaiting Reply</option>
+            <option value="AWAITING_CONFIRM">Awaiting Confirm</option>
+            <option value="RESOLVED">Resolved</option>
+            <option value="OPTED_OUT">Opted Out</option>
+            <option value="ESCALATED">Escalated</option>
+          </select>
+          <select id="filterLang" onchange="loadOpsData()" class="border rounded px-2 py-1 text-xs flex-1">
+            <option value="">All Languages</option>
+            <option value="en">English</option>
+            <option value="hi">Hindi</option>
+            <option value="hinglish">Hinglish</option>
+            <option value="ta">Tamil</option>
+          </select>
+        </div>
+        <div id="convList" class="flex-1 overflow-y-auto divide-y text-sm"></div>
+      </div>
+
+      <!-- Middle: Conversation + PII X-Ray + Human Takeover -->
+      <div class="bg-white rounded-xl shadow p-4 flex flex-col h-[560px]">
+        <div class="flex items-center justify-between border-b pb-2 mb-3">
+          <div>
+            <h2 class="font-semibold text-sm" id="opsConvTitle">Select a conversation</h2>
+            <p class="text-xs text-slate-500" id="opsConvMeta"></p>
+          </div>
+          <div class="flex gap-2">
+            <button id="piiToggleBtn" onclick="togglePiiXray()" class="text-xs px-2.5 py-1 rounded border bg-slate-100 font-medium">PII X-Ray: OFF</button>
+            <button id="takeoverBtn" onclick="toggleHumanTakeover()" class="text-xs px-2.5 py-1 rounded bg-amber-500 text-white font-medium hidden">Take Over</button>
+          </div>
+        </div>
+        <div id="opsMessages" class="flex-1 overflow-y-auto space-y-2.5 text-sm pr-1"></div>
+        <form id="humanReplyForm" onsubmit="sendHumanReply(event)" class="hidden mt-3 pt-2 border-t flex gap-2">
+          <input id="humanReplyInput" type="text" placeholder="Reply as Human Ops Agent..." class="flex-1 border rounded-lg px-3 py-1.5 text-sm" />
+          <button type="submit" class="bg-amber-600 text-white px-4 py-1.5 rounded-lg text-sm font-medium">Send</button>
+        </form>
+      </div>
+
+      <!-- Right: Per-Shipment Audit Timeline -->
+      <div class="bg-white rounded-xl shadow p-4 flex flex-col h-[560px]">
+        <h2 class="font-semibold text-sm border-b pb-2 mb-3">Per-Shipment Audit Timeline (M4)</h2>
+        <div id="opsTimeline" class="flex-1 overflow-y-auto space-y-2 text-xs"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let activeConvId = null;
+    let selectedOpsConvId = null;
+    let piiXray = false;
+
+    function switchTab(tab) {
+      document.getElementById('chatView').classList.toggle('hidden', tab !== 'chat');
+      document.getElementById('opsView').classList.toggle('hidden', tab !== 'ops');
+      document.getElementById('tabChatBtn').className = tab === 'chat'
+        ? 'px-4 py-1.5 rounded text-sm font-medium bg-emerald-600 text-white'
+        : 'px-4 py-1.5 rounded text-sm font-medium bg-slate-700 text-slate-200';
+      document.getElementById('tabOpsBtn').className = tab === 'ops'
+        ? 'px-4 py-1.5 rounded text-sm font-medium bg-emerald-600 text-white'
+        : 'px-4 py-1.5 rounded text-sm font-medium bg-slate-700 text-slate-200';
+      if (tab === 'ops') loadOpsData();
+    }
+
+    async function loadNdrs() {
+      try {
+        const res = await fetch('/api/tms/ndrs');
+        const data = await res.json();
+        const sel = document.getElementById('ndrSelect');
+        sel.innerHTML = '';
+        (data.items || []).forEach(n => {
+          const opt = document.createElement('option');
+          opt.value = n.awb;
+          opt.textContent = `${n.awb} — ${n.brand || 'Brand'} (${n.reason_code || 'NDR'})`;
+          sel.appendChild(opt);
+        });
+      } catch (e) {
+        document.getElementById('ndrSelect').innerHTML = '<option value="">Could not load TMS NDRs</option>';
+      }
+    }
+
+    function appendBubble(sender, text) {
+      const box = document.getElementById('chatMessages');
+      const div = document.createElement('div');
+      const isCust = sender === 'customer';
+      div.className = `max-w-[80%] px-3.5 py-2 rounded-lg text-sm shadow-sm ${isCust ? 'ml-auto bg-[#d9fdd3]' : 'mr-auto bg-white'}`;
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function startNewChat() {
+      const awb = document.getElementById('manualAwb').value.trim() || document.getElementById('ndrSelect').value;
+      const brand_name = document.getElementById('brandSelect').value;
+      if (!awb) return alert('Select or enter an AWB');
+      document.getElementById('chatMessages').innerHTML = '<div class="text-xs text-center text-slate-500">Starting conversation...</div>';
+      const res = await fetch('/api/conversations/start', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({awb, brand_name})
+      });
+      const data = await res.json();
+      activeConvId = data.conversation_id;
+      document.getElementById('chatMessages').innerHTML = '';
+      document.getElementById('chatHeaderTitle').textContent = `AWB ${awb} (${brand_name})`;
+      document.getElementById('chatHeaderSub').textContent = `Conversation ID: ${activeConvId}`;
+      (data.messages || []).forEach(m => appendBubble('agent', m.text));
+    }
+
+    async function sendChatMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text || !activeConvId) return;
+      input.value = '';
+      appendBubble('customer', text);
+      const res = await fetch(`/api/conversations/${activeConvId}/messages`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({text})
+      });
+      const data = await res.json();
+      (data.messages || []).forEach(m => appendBubble('agent', m.text));
+    }
+
+    function quickSend(text) {
+      if (!activeConvId) return alert('Click "Start WhatsApp Chat" first!');
+      document.getElementById('chatInput').value = text;
+      document.querySelector('#chatView form').dispatchEvent(new Event('submit'));
+    }
+
+    async function triggerReminder() {
+      if (!activeConvId) return;
+      const res = await fetch(`/api/conversations/${activeConvId}/reminder`, {method: 'POST'});
+      const data = await res.json();
+      if (data.sent) appendBubble('agent', data.text);
+      else alert(data.reason || 'Reminder not sent');
+    }
+
+    async function loadOpsData() {
+      const mRes = await fetch('/api/metrics');
+      const m = await mRes.json();
+      document.getElementById('mContacted').textContent = m.contacted;
+      document.getElementById('mResolved').textContent = m.resolved;
+      document.getElementById('mRescuedPct').textContent = `${m.rescued_pct}%`;
+      document.getElementById('mAvgTime').textContent = `${m.avg_time_to_resolve_sec}s`;
+      document.getElementById('mAiCost').textContent = `₹${m.total_ai_cost_inr}`;
+      document.getElementById('mNetSaved').textContent = `₹${m.net_savings_inr}`;
+
+      const st = document.getElementById('filterState').value;
+      const lg = document.getElementById('filterLang').value;
+      const params = new URLSearchParams();
+      if (st) params.set('state', st);
+      if (lg) params.set('language', lg);
+
+      const cRes = await fetch(`/api/conversations?${params.toString()}`);
+      const cData = await cRes.json();
+      const list = document.getElementById('convList');
+      list.innerHTML = '';
+      (cData.conversations || []).forEach(c => {
+        const div = document.createElement('div');
+        div.className = `p-2.5 cursor-pointer hover:bg-slate-50 ${c.id === selectedOpsConvId ? 'bg-emerald-50' : ''}`;
+        div.onclick = () => selectOpsConv(c.id);
+        div.innerHTML = `
+          <div class="flex justify-between font-medium">
+            <span>${c.awb}</span>
+            <span class="text-xs px-1.5 py-0.5 rounded bg-slate-200">${c.state}</span>
+          </div>
+          <div class="text-xs text-slate-500 flex justify-between mt-1">
+            <span>${c.brand_name || ''} · ${c.language}</span>
+            <span>${c.outcome || c.ndr_reason || ''}</span>
+          </div>`;
+        list.appendChild(div);
+      });
+      if (selectedOpsConvId) selectOpsConv(selectedOpsConvId);
+    }
+
+    async function selectOpsConv(convId) {
+      selectedOpsConvId = convId;
+      const res = await fetch(`/api/conversations/${convId}`);
+      const data = await res.json();
+      const c = data.conversation;
+      document.getElementById('opsConvTitle').textContent = `AWB ${c.awb} (${c.outcome || c.state})`;
+      document.getElementById('opsConvMeta').textContent = `${c.brand_name} · Lang: ${c.language} · AI Cost: ₹${c.cost_inr || 0}`;
+
+      const btn = document.getElementById('takeoverBtn');
+      btn.classList.remove('hidden');
+      btn.textContent = c.human_takeover ? 'Release to AI' : 'Human Takeover';
+      btn.className = c.human_takeover
+        ? 'text-xs px-2.5 py-1 rounded bg-emerald-600 text-white font-medium'
+        : 'text-xs px-2.5 py-1 rounded bg-amber-500 text-white font-medium';
+      document.getElementById('humanReplyForm').classList.toggle('hidden', !c.human_takeover);
+
+      const msgBox = document.getElementById('opsMessages');
+      msgBox.innerHTML = '';
+      (data.messages || []).forEach(m => {
+        const div = document.createElement('div');
+        div.className = `p-2.5 rounded-lg border ${m.sender === 'customer' ? 'bg-slate-50' : m.sender === 'human_ops' ? 'bg-amber-50 border-amber-200' : 'bg-emerald-50 border-emerald-200'}`;
+        const content = piiXray ? m.masked_text : m.raw_text;
+        const badge = piiXray ? `<span class="ml-2 text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-white">LLM PAYLOAD · ${m.guardrail_status}</span>` : '';
+        div.innerHTML = `<div class="text-[11px] font-semibold uppercase text-slate-500 mb-0.5">${m.sender}${badge}</div><div>${content}</div>`;
+        msgBox.appendChild(div);
+      });
+
+      const tlBox = document.getElementById('opsTimeline');
+      tlBox.innerHTML = '';
+      (data.timeline || []).forEach(t => {
+        const div = document.createElement('div');
+        div.className = 'p-2 rounded bg-slate-50 border-l-2 border-emerald-500';
+        div.innerHTML = `<div class="font-semibold text-slate-700">${t.event_type}</div><div class="text-slate-500 break-all">${t.details_json || ''}</div><div class="text-[10px] text-slate-400 mt-0.5">${t.created_at}</div>`;
+        tlBox.appendChild(div);
+      });
+    }
+
+    function togglePiiXray() {
+      piiXray = !piiXray;
+      const btn = document.getElementById('piiToggleBtn');
+      btn.textContent = piiXray ? 'PII X-Ray: ON' : 'PII X-Ray: OFF';
+      btn.className = piiXray
+        ? 'text-xs px-2.5 py-1 rounded border bg-slate-900 text-white font-medium'
+        : 'text-xs px-2.5 py-1 rounded border bg-slate-100 font-medium';
+      if (selectedOpsConvId) selectOpsConv(selectedOpsConvId);
+    }
+
+    async function toggleHumanTakeover() {
+      if (!selectedOpsConvId) return;
+      await fetch(`/api/conversations/${selectedOpsConvId}/takeover`, {method: 'POST'});
+      selectOpsConv(selectedOpsConvId);
+    }
+
+    async function sendHumanReply(e) {
+      e.preventDefault();
+      const input = document.getElementById('humanReplyInput');
+      const text = input.value.trim();
+      if (!text || !selectedOpsConvId) return;
+      input.value = '';
+      await fetch(`/api/conversations/${selectedOpsConvId}/human-reply`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({text})
+      });
+      selectOpsConv(selectedOpsConvId);
+    }
+
+    loadNdrs();
+  </script>
+</body>
+</html>
