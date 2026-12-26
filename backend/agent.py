@@ -11,7 +11,7 @@ from backend.safety import is_stop_message, mask_pii, unmask_pii, check_outbound
 from backend.tms_client import TMSClient, validate_reattempt_date
 
 IST = timezone(timedelta(hours=5, minutes=30))
-GEMINI_MODEL = "gemini-2.5-flash"
+GEMINI_MODEL = "gemini-3.5-flash-lite"
 
 BRAND_CONFIGS = {
     "Default D2C Brand": {
@@ -298,10 +298,10 @@ STRICT RULES:
                     reply_text = f"Sorry, pincode {pin} is currently not serviceable. Please provide an alternate serviceable pincode or let us know if you'd like to cancel."
                     pending = None
                     new_state = "AWAITING_REPLY"
-                elif decision.extracted_data.address_line:
+                else:
                     pending = {
                         "action": "address",
-                        "address_line": decision.extracted_data.address_line,
+                        "address_line": decision.extracted_data.address_line or masked_in,
                         "landmark": decision.extracted_data.landmark or "",
                         "city": decision.extracted_data.city or "",
                         "pincode": pin,
@@ -349,3 +349,6 @@ STRICT RULES:
     conn.close()
 
     return {"messages": [{"text": final_reply}]}
+
+
+
