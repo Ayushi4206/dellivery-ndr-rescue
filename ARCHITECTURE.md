@@ -39,37 +39,40 @@ AI is great at speaking languages, but it should never be trusted to make risky 
 
 # System Architecture — Dellivery NDR Rescue
 
-```mermaid
-flowchart LR
-    subgraph C["1. Customer Channels"]
-        WA["WhatsApp Chat\n(EN / HI / Hinglish / TA)"]
-        VC["AI Voice Call Fallback\n(TTS + Keypad 1 / 2)"]
-    end
-
-    subgraph S["2. Safety & Privacy Shield (Python)"]
-        STOP["Instant STOP Opt-Out\n(Pre-LLM, ₹0 cost)"]
-        PII["Selective PII Masker\nHides phone/name/flat\nKeeps pincode & landmark"]
-        GUARD["No-Promise Filter\nBlocks fake refunds/discounts"]
-    end
-
-    subgraph B["3. Deterministic Brain (FSM + Gemini)"]
-        LLM["Gemini 3.5 Flash Lite\nDetects language & intent\nDrafts brand-toned reply"]
-        GATE["Mandatory Confirmation Gate\nWaits for explicit 'Yes'\nbefore any TMS write"]
-    end
-
-    subgraph T["4. Crash-Proof TMS Layer"]
-        RL["25 RPM Rate Limiter\n+ Backoff + Idempotency-Key\n+ Chaos 500 Simulator"]
-        TMS[("Dellivery TMS API\n30 RPM · Random 500s")]
-    end
-
-    subgraph O["5. Data & Ops Console"]
-        DB[("SQLite WAL DB\nconversations\nmessages (raw + masked)\ntimeline_events")]
-        OPS["Ops Console UI\nPII X-Ray · Human Takeover\nBrand Studio · Net ₹ Saved"]
-    end
-
-    WA & VC --> STOP --> PII --> LLM --> GUARD --> GATE
-    GATE -->|"Confirmed"| RL <--> TMS
-    GATE --> DB
-    RL --> DB
-    DB <--> OPS
-    OPS -.->|"Human Takeover\n(Pauses AI)"| GATE
+                        ┌──────────────────────────────────────────┐
+                        │     Dellivery TMS Sandbox API            │
+                        │  (30 RPM cap, random 500s, paginated,    │
+                        │   occasional lost write responses)       │
+                        └────────────────────┬─────────────────────┘
+                                             │
+                 25 RPM Limiter + Backoff + Deterministic Idempotency-Key
+                                             │
+┌────────────────────────────────────────────▼────────────────────────────────────────────┐
+│                             FastAPI Backend (backend/main.py)                           │
+│                                                                                         │
+│  ┌──────────────────────┐    ┌───────────────────────────┐    ┌──────────────────────┐  │
+│  │  Safety & PII Shield │    │  Deterministic FSM Agent  │    │   Upgrades Router    │  │
+│  │  (backend/safety.py) │───▶│    (backend/agent.py)     │    │ (backend/upgrades.py)│  │
+│  │ • Instant STOP check │    │ • Gemini 3.5 Flash Lite   │    │ • TMS Chaos Mode     │  │
+│  │ • Reversible PII map │    │ • Structured JSON Intent  │    │ • Brand Policy API   │  │
+│  │ • No-Promise filter  │    │ • Confirmation Gate       │    │ • AI Voice Fallback  │  │
+│  └──────────────────────┘    └─────────────┬─────────────┘    └──────────────────────┘  │
+│                                            │                                            │
+│                         ┌──────────────────▼──────────────────┐                         │
+│                         │       SQLite (WAL Mode) DB          │                         │
+│                         │ • conversations (state, pii_map, ₹) │                         │
+│                         │ • messages (raw_text + masked_text) │                         │
+│                         │ • timeline_events (append-only log) │                         │
+│                         └──────────────────┬──────────────────┘                         │
+└────────────────────────────────────────────┼────────────────────────────────────────────┘
+                                             │
+            ┌────────────────────────────────┴────────────────────────────────┐
+            ▼                                                                 ▼
+┌───────────────────────────────┐                               ┌─────────────────────────┐
+│    WhatsApp Simulator UI      │                               │     Ops Console UI      │
+│ • Live FSM State Stepper      │                               │ • Live Queue & Filters  │
+│ • Typing Indicator & ✓✓ Ticks │                               │ • PII X-Ray Toggle      │
+│ • Quick Adversarial Prompts   │                               │ • Human Takeover Lock   │
+│ • AI Voice Call Modal (TTS)   │                               │ • Brand Policy Studio   │
+└───────────────────────────────┘                               │ • Net ₹ Saved & Timeline│
+                                                                └─────────────────────────┘
