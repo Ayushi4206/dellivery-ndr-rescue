@@ -1,0 +1,5 @@
+﻿.env
+venv/
+pilot_pack/
+*.db
+__pycache__/
