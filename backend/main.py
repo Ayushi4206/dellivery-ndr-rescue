@@ -216,3 +216,7 @@ if os.path.isdir("frontend"):
     @app.get("/")
     def serve_ui():
         return FileResponse("frontend/index.html")
+
+from backend.upgrades import router as upgrades_router
+app.include_router(upgrades_router)
+

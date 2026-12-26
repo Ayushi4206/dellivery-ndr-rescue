@@ -7,27 +7,30 @@
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen font-sans">
-  <header class="bg-slate-900 text-white px-6 py-3 flex items-center justify-between shadow">
+  <header class="bg-slate-900 text-white px-6 py-3 flex flex-wrap items-center justify-between gap-3 shadow">
     <div class="flex items-center gap-3">
       <span class="bg-emerald-500 text-slate-950 font-bold px-2 py-0.5 rounded text-sm">DELLIVERY</span>
       <h1 class="font-semibold text-lg">NDR Rescue AI — WhatsApp Agent & Ops Console</h1>
     </div>
-    <div class="flex gap-2">
+    <div class="flex items-center gap-2">
+      <button id="chaosBtn" onclick="toggleChaos()" class="px-3 py-1.5 rounded text-xs font-semibold bg-slate-800 border border-slate-600 text-slate-200 hover:bg-slate-700">
+        ⚡ TMS Chaos: OFF
+      </button>
       <button id="tabChatBtn" onclick="switchTab('chat')" class="px-4 py-1.5 rounded text-sm font-medium bg-emerald-600 text-white">WhatsApp Simulator</button>
       <button id="tabOpsBtn" onclick="switchTab('ops')" class="px-4 py-1.5 rounded text-sm font-medium bg-slate-700 text-slate-200 hover:bg-slate-600">Ops Console</button>
     </div>
   </header>
 
   <!-- TAB 1: WHATSAPP SIMULATOR -->
-  <main id="chatView" class="max-w-5xl mx-auto p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+  <main id="chatView" class="max-w-6xl mx-auto p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
     <section class="bg-white rounded-xl shadow p-4 space-y-4">
       <h2 class="font-semibold text-slate-800 border-b pb-2">1. Start NDR Rescue Chat</h2>
       <div>
         <label class="block text-xs font-medium text-slate-500 mb-1">Brand Policy (G2)</label>
         <select id="brandSelect" class="w-full border rounded-lg px-3 py-2 text-sm">
-          <option value="Default D2C Brand">Default D2C Brand (All actions)</option>
-          <option value="Luxury Skincare">Luxury Skincare (Formal, no prepaid push)</option>
-          <option value="Mass D2C Apparel">Mass D2C Apparel (Friendly, Hinglish)</option>
+          <option value="Default D2C Brand">Default D2C Brand</option>
+          <option value="Luxury Skincare">Luxury Skincare</option>
+          <option value="Mass D2C Apparel">Mass D2C Apparel</option>
         </select>
       </div>
       <div>
@@ -48,26 +51,43 @@
       </div>
     </section>
 
-    <section class="md:col-span-2 bg-[#efeae2] rounded-xl shadow flex flex-col h-[620px] overflow-hidden border">
-      <div class="bg-[#075e54] text-white px-4 py-3 flex items-center justify-between">
-        <div>
-          <div class="font-semibold text-sm" id="chatHeaderTitle">Dellivery Support (WhatsApp)</div>
-          <div class="text-xs text-emerald-200" id="chatHeaderSub">Select an NDR on the left to begin</div>
-        </div>
-        <button onclick="triggerReminder()" class="text-xs bg-emerald-700 hover:bg-emerald-800 px-3 py-1 rounded">Send 1 Reminder</button>
+    <section class="md:col-span-2 flex flex-col gap-3">
+      <!-- Live FSM State Stepper -->
+      <div class="bg-white rounded-xl shadow px-4 py-2.5 flex items-center justify-between text-xs font-medium">
+        <span id="stepIngested" class="px-2.5 py-1 rounded-full bg-slate-200 text-slate-600">1. NDR_INGESTED</span>
+        <span class="text-slate-300">→</span>
+        <span id="stepReply" class="px-2.5 py-1 rounded-full bg-slate-200 text-slate-600">2. AWAITING_REPLY</span>
+        <span class="text-slate-300">→</span>
+        <span id="stepConfirm" class="px-2.5 py-1 rounded-full bg-slate-200 text-slate-600">3. AWAITING_CONFIRM</span>
+        <span class="text-slate-300">→</span>
+        <span id="stepResolved" class="px-2.5 py-1 rounded-full bg-slate-200 text-slate-600">4. RESOLVED</span>
       </div>
-      <div id="chatMessages" class="flex-1 p-4 overflow-y-auto space-y-3"></div>
-      <form onsubmit="sendChatMessage(event)" class="bg-[#f0f2f5] p-3 flex gap-2">
-        <input id="chatInput" type="text" placeholder="Type a customer message in English, Hindi, Hinglish, or Tamil..." class="flex-1 rounded-full px-4 py-2 text-sm border focus:outline-none" />
-        <button type="submit" class="bg-[#075e54] text-white px-5 py-2 rounded-full text-sm font-medium">Send</button>
-      </form>
+
+      <div class="bg-[#efeae2] rounded-xl shadow flex flex-col h-[590px] overflow-hidden border">
+        <div class="bg-[#075e54] text-white px-4 py-3 flex items-center justify-between">
+          <div>
+            <div class="font-semibold text-sm" id="chatHeaderTitle">Dellivery Support (WhatsApp)</div>
+            <div class="text-xs text-emerald-200" id="chatHeaderSub">Select an NDR on the left to begin</div>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="triggerReminder()" class="text-xs bg-emerald-700 hover:bg-emerald-800 px-3 py-1 rounded">Send 1 Reminder</button>
+            <button onclick="openVoiceModal()" class="text-xs bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold px-3 py-1 rounded">📞 AI Voice Call</button>
+          </div>
+        </div>
+        <div id="chatMessages" class="flex-1 p-4 overflow-y-auto space-y-3"></div>
+        <div id="typingIndicator" class="hidden px-4 py-1.5 text-xs italic text-slate-600 bg-[#efeae2]">Dellivery Support is typing...</div>
+        <form onsubmit="sendChatMessage(event)" class="bg-[#f0f2f5] p-3 flex gap-2">
+          <input id="chatInput" type="text" placeholder="Type a customer message in English, Hindi, Hinglish, or Tamil..." class="flex-1 rounded-full px-4 py-2 text-sm border focus:outline-none" />
+          <button type="submit" class="bg-[#075e54] text-white px-5 py-2 rounded-full text-sm font-medium">Send</button>
+        </form>
+      </div>
     </section>
   </main>
 
   <!-- TAB 2: OPS CONSOLE -->
   <main id="opsView" class="hidden max-w-7xl mx-auto p-6 space-y-6">
     <!-- Metrics Row -->
-    <section class="grid grid-cols-2 md:grid-cols-6 gap-4" id="metricsCards">
+    <section class="grid grid-cols-2 md:grid-cols-6 gap-4">
       <div class="bg-white p-4 rounded-xl shadow"><div class="text-xs text-slate-500">Contacted</div><div id="mContacted" class="text-2xl font-bold">0</div></div>
       <div class="bg-white p-4 rounded-xl shadow"><div class="text-xs text-slate-500">Resolved</div><div id="mResolved" class="text-2xl font-bold">0</div></div>
       <div class="bg-white p-4 rounded-xl shadow"><div class="text-xs text-slate-500">Rescued %</div><div id="mRescuedPct" class="text-2xl font-bold text-emerald-600">0%</div></div>
@@ -76,9 +96,15 @@
       <div class="bg-white p-4 rounded-xl shadow border-l-4 border-emerald-500"><div class="text-xs text-slate-500">Net ₹ Saved (RTO)</div><div id="mNetSaved" class="text-2xl font-bold text-emerald-700">₹0</div></div>
     </section>
 
+    <div class="flex justify-end">
+      <button onclick="openBrandStudio()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium px-4 py-2 rounded-lg shadow">
+        ⚙️ Brand Policy Studio (G2)
+      </button>
+    </div>
+
     <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <!-- Left: Conversation List -->
-      <div class="bg-white rounded-xl shadow p-4 flex flex-col h-[560px]">
+      <div class="bg-white rounded-xl shadow p-4 flex flex-col h-[540px]">
         <div class="flex items-center justify-between mb-3">
           <h2 class="font-semibold text-sm">Live NDR Queue</h2>
           <button onclick="loadOpsData()" class="text-xs text-emerald-600 hover:underline">Refresh</button>
@@ -104,7 +130,7 @@
       </div>
 
       <!-- Middle: Conversation + PII X-Ray + Human Takeover -->
-      <div class="bg-white rounded-xl shadow p-4 flex flex-col h-[560px]">
+      <div class="bg-white rounded-xl shadow p-4 flex flex-col h-[540px]">
         <div class="flex items-center justify-between border-b pb-2 mb-3">
           <div>
             <h2 class="font-semibold text-sm" id="opsConvTitle">Select a conversation</h2>
@@ -123,17 +149,126 @@
       </div>
 
       <!-- Right: Per-Shipment Audit Timeline -->
-      <div class="bg-white rounded-xl shadow p-4 flex flex-col h-[560px]">
+      <div class="bg-white rounded-xl shadow p-4 flex flex-col h-[540px]">
         <h2 class="font-semibold text-sm border-b pb-2 mb-3">Per-Shipment Audit Timeline (M4)</h2>
         <div id="opsTimeline" class="flex-1 overflow-y-auto space-y-2 text-xs"></div>
       </div>
     </section>
   </main>
 
+  <!-- MODAL 1: OUTBOUND AI VOICE CALL FALLBACK (BONUS) -->
+  <div id="voiceModal" class="hidden fixed inset-0 bg-slate-950/70 flex items-center justify-center p-4 z-50">
+    <div class="bg-slate-900 text-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-700 text-center space-y-4">
+      <div class="text-xs uppercase tracking-wider text-emerald-400 font-semibold">Outbound AI Voice Fallback</div>
+      <div class="text-xl font-bold" id="voiceAwbTitle">Calling Customer...</div>
+      <div class="flex justify-center gap-1.5 py-2">
+        <span class="w-1.5 h-6 bg-emerald-400 rounded-full animate-pulse"></span>
+        <span class="w-1.5 h-10 bg-emerald-500 rounded-full animate-pulse"></span>
+        <span class="w-1.5 h-7 bg-emerald-400 rounded-full animate-pulse"></span>
+        <span class="w-1.5 h-9 bg-emerald-500 rounded-full animate-pulse"></span>
+        <span class="w-1.5 h-5 bg-emerald-400 rounded-full animate-pulse"></span>
+      </div>
+      <p id="voiceScriptText" class="text-xs text-slate-300 bg-slate-800 p-3 rounded-lg">
+        "Namaste! This is Dellivery calling about your undelivered COD order. Press 1 to reschedule delivery for tomorrow morning, or press 2 to cancel the order."
+      </p>
+      <div class="grid grid-cols-2 gap-3 pt-2">
+        <button onclick="sendVoiceDtmf('1')" class="bg-emerald-600 hover:bg-emerald-700 py-3 rounded-xl font-semibold text-sm">
+          1 · Reschedule
+        </button>
+        <button onclick="sendVoiceDtmf('2')" class="bg-rose-600 hover:bg-rose-700 py-3 rounded-xl font-semibold text-sm">
+          2 · Cancel / RTO
+        </button>
+      </div>
+      <button onclick="closeVoiceModal()" class="text-xs text-slate-400 hover:text-white pt-1">End Call</button>
+    </div>
+  </div>
+
+  <!-- MODAL 2: LIVE BRAND POLICY STUDIO (G2) -->
+  <div id="brandModal" class="hidden fixed inset-0 bg-slate-950/60 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 class="font-semibold text-base">Brand Policy Studio (G2)</h3>
+        <button onclick="closeBrandStudio()" class="text-slate-400 hover:text-slate-700 text-lg">&times;</button>
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-slate-500 mb-1">Select Brand</label>
+        <select id="studioBrandSelect" onchange="loadBrandIntoForm()" class="w-full border rounded-lg px-3 py-2 text-sm"></select>
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-slate-500 mb-1">Agent Tone</label>
+        <input id="studioTone" type="text" class="w-full border rounded-lg px-3 py-2 text-sm" />
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-slate-500 mb-1">Allowed Actions</label>
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <label class="flex items-center gap-1.5"><input type="checkbox" value="RESCHEDULE" class="studioAction"> Reschedule</label>
+          <label class="flex items-center gap-1.5"><input type="checkbox" value="UPDATE_ADDRESS" class="studioAction"> Update Address</label>
+          <label class="flex items-center gap-1.5"><input type="checkbox" value="SWITCH_PREPAID" class="studioAction"> Switch Prepaid</label>
+          <label class="flex items-center gap-1.5"><input type="checkbox" value="RTO" class="studioAction"> Confirm RTO</label>
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-slate-500 mb-1">Supported Languages (comma-separated)</label>
+        <input id="studioLangs" type="text" class="w-full border rounded-lg px-3 py-2 text-sm" />
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeBrandStudio()" class="px-4 py-2 text-xs rounded-lg border">Cancel</button>
+        <button onclick="saveBrandPolicy()" class="px-4 py-2 text-xs rounded-lg bg-emerald-600 text-white font-semibold">Save Policy Live</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     let activeConvId = null;
+    let activeAwb = null;
     let selectedOpsConvId = null;
     let piiXray = false;
+    let brandStore = {};
+
+    function nowTime() {
+      return new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
+    }
+
+    function updateFsmBar(state) {
+      const map = {
+        NDR_INGESTED: 1,
+        AWAITING_REPLY: 2,
+        AWAITING_CONFIRM: 3,
+        RESOLVED: 4,
+        OPTED_OUT: 4,
+        ESCALATED: 4,
+      };
+      const lvl = map[state] || 1;
+      const ids = ['stepIngested', 'stepReply', 'stepConfirm', 'stepResolved'];
+      ids.forEach((id, idx) => {
+        const el = document.getElementById(id);
+        if (idx + 1 < lvl) el.className = 'px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-semibold';
+        else if (idx + 1 === lvl) el.className = 'px-2.5 py-1 rounded-full bg-emerald-600 text-white font-semibold shadow-sm';
+        else el.className = 'px-2.5 py-1 rounded-full bg-slate-200 text-slate-500';
+      });
+    }
+
+    async function syncChaosState() {
+      try {
+        const r = await fetch('/api/chaos');
+        const d = await r.json();
+        renderChaosBtn(d.enabled);
+      } catch {}
+    }
+
+    async function toggleChaos() {
+      const r = await fetch('/api/chaos/toggle', {method: 'POST'});
+      const d = await r.json();
+      renderChaosBtn(d.enabled);
+    }
+
+    function renderChaosBtn(on) {
+      const btn = document.getElementById('chaosBtn');
+      btn.textContent = on ? '⚡ TMS Chaos: ON (500 Inject)' : '⚡ TMS Chaos: OFF';
+      btn.className = on
+        ? 'px-3 py-1.5 rounded text-xs font-semibold bg-rose-600 text-white animate-pulse'
+        : 'px-3 py-1.5 rounded text-xs font-semibold bg-slate-800 border border-slate-600 text-slate-200 hover:bg-slate-700';
+    }
 
     function switchTab(tab) {
       document.getElementById('chatView').classList.toggle('hidden', tab !== 'chat');
@@ -169,9 +304,16 @@
       const div = document.createElement('div');
       const isCust = sender === 'customer';
       div.className = `max-w-[80%] px-3.5 py-2 rounded-lg text-sm shadow-sm ${isCust ? 'ml-auto bg-[#d9fdd3]' : 'mr-auto bg-white'}`;
-      div.textContent = text;
+      div.innerHTML = `<div>${text}</div><div class="text-[10px] text-slate-400 text-right mt-1">${nowTime()} ${isCust ? '<span class="text-sky-500 font-bold">✓✓</span>' : ''}</div>`;
       box.appendChild(div);
       box.scrollTop = box.scrollHeight;
+    }
+
+    async function refreshActiveState() {
+      if (!activeConvId) return;
+      const r = await fetch(`/api/conversations/${activeConvId}`);
+      const d = await r.json();
+      if (d.conversation) updateFsmBar(d.conversation.state);
     }
 
     async function startNewChat() {
@@ -186,10 +328,12 @@
       });
       const data = await res.json();
       activeConvId = data.conversation_id;
+      activeAwb = awb;
       document.getElementById('chatMessages').innerHTML = '';
       document.getElementById('chatHeaderTitle').textContent = `AWB ${awb} (${brand_name})`;
       document.getElementById('chatHeaderSub').textContent = `Conversation ID: ${activeConvId}`;
       (data.messages || []).forEach(m => appendBubble('agent', m.text));
+      updateFsmBar('AWAITING_REPLY');
     }
 
     async function sendChatMessage(e) {
@@ -199,13 +343,19 @@
       if (!text || !activeConvId) return;
       input.value = '';
       appendBubble('customer', text);
-      const res = await fetch(`/api/conversations/${activeConvId}/messages`, {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({text})
-      });
-      const data = await res.json();
-      (data.messages || []).forEach(m => appendBubble('agent', m.text));
+      document.getElementById('typingIndicator').classList.remove('hidden');
+      try {
+        const res = await fetch(`/api/conversations/${activeConvId}/messages`, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({text})
+        });
+        const data = await res.json();
+        (data.messages || []).forEach(m => appendBubble('agent', m.text));
+        await refreshActiveState();
+      } finally {
+        document.getElementById('typingIndicator').classList.add('hidden');
+      }
     }
 
     function quickSend(text) {
@@ -222,6 +372,84 @@
       else alert(data.reason || 'Reminder not sent');
     }
 
+    // VOICE CALL MODAL
+    function openVoiceModal() {
+      if (!activeConvId) return alert('Start a WhatsApp chat first!');
+      document.getElementById('voiceAwbTitle').textContent = `Calling AWB ${activeAwb}...`;
+      document.getElementById('voiceModal').classList.remove('hidden');
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(document.getElementById('voiceScriptText').textContent);
+        utter.lang = 'en-IN';
+        window.speechSynthesis.speak(utter);
+      }
+    }
+
+    function closeVoiceModal() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      document.getElementById('voiceModal').classList.add('hidden');
+    }
+
+    async function sendVoiceDtmf(dtmf) {
+      closeVoiceModal();
+      const res = await fetch(`/api/conversations/${activeConvId}/voice-call`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({dtmf})
+      });
+      const data = await res.json();
+      const chaosNote = data.chaos_recovered ? ' (⚡ Recovered from TMS 500 via Idempotency-Key!)' : '';
+      appendBubble('agent', `📞 ${data.message}${chaosNote}`);
+      updateFsmBar('RESOLVED');
+    }
+
+    // BRAND POLICY STUDIO
+    async function openBrandStudio() {
+      const r = await fetch('/api/brands');
+      const d = await r.json();
+      brandStore = d.brands || {};
+      const sel = document.getElementById('studioBrandSelect');
+      sel.innerHTML = '';
+      Object.keys(brandStore).forEach(b => {
+        const opt = document.createElement('option');
+        opt.value = b;
+        opt.textContent = b;
+        sel.appendChild(opt);
+      });
+      loadBrandIntoForm();
+      document.getElementById('brandModal').classList.remove('hidden');
+    }
+
+    function closeBrandStudio() {
+      document.getElementById('brandModal').classList.add('hidden');
+    }
+
+    function loadBrandIntoForm() {
+      const name = document.getElementById('studioBrandSelect').value;
+      const p = brandStore[name];
+      if (!p) return;
+      document.getElementById('studioTone').value = p.tone;
+      document.getElementById('studioLangs').value = (p.languages || []).join(', ');
+      document.querySelectorAll('.studioAction').forEach(cb => {
+        cb.checked = (p.allowed_actions || []).includes(cb.value);
+      });
+    }
+
+    async function saveBrandPolicy() {
+      const name = document.getElementById('studioBrandSelect').value;
+      const tone = document.getElementById('studioTone').value.trim();
+      const allowed_actions = Array.from(document.querySelectorAll('.studioAction:checked')).map(cb => cb.value);
+      const languages = document.getElementById('studioLangs').value.split(',').map(s => s.trim()).filter(Boolean);
+      await fetch(`/api/brands/${encodeURIComponent(name)}`, {
+        method: 'PUT',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({tone, allowed_actions, languages})
+      });
+      closeBrandStudio();
+      alert(`Updated live policy for ${name}!`);
+    }
+
+    // OPS CONSOLE
     async function loadOpsData() {
       const mRes = await fetch('/api/metrics');
       const m = await mRes.json();
@@ -328,6 +556,7 @@
     }
 
     loadNdrs();
+    syncChaosState();
   </script>
 </body>
 </html>
