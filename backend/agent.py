@@ -1,3 +1,4 @@
+import re
 ﻿import json
 import os
 from datetime import datetime, timedelta, timezone
@@ -252,7 +253,7 @@ STRICT RULES:
             log_event(awb, "TMS_WRITE_FAILED", {"action": "rto", "error": str(e)}, conv_id)
             new_state = "ESCALATED"
 
-    elif conv["state"] == "AWAITING_CONFIRM" and decision.intent == "CONFIRM_YES" and pending:
+    elif conv["state"] == "AWAITING_CONFIRM" and pending and (decision.intent == "CONFIRM_YES" or bool(re.search(r"(?:\byes\b|\bok\b|\bconfirm\b|\bcorrect\b|\bhaan\b|\bsahi\b|\bsari\b|हाँ|सही|ஆம்|சரி)", customer_text, re.IGNORECASE))):
         action = pending.get("action")
         try:
             if action == "reattempt":
@@ -289,26 +290,31 @@ STRICT RULES:
             new_state = "AWAITING_CONFIRM"
 
     elif decision.intent == "UPDATE_ADDRESS":
-        pin = decision.extracted_data.pincode
+        m_pin = re.search(r"\b[1-9]\d{5}\b", masked_in)
+        pin = decision.extracted_data.pincode or (m_pin.group(0) if m_pin else None)
         if pin:
+            serviceable = True
             try:
                 svc = await tms.check_pincode(pin)
                 log_event(awb, "PINCODE_CHECKED", {"pincode": pin, "result": svc}, conv_id)
                 if isinstance(svc, dict) and svc.get("serviceable") is False:
-                    reply_text = f"Sorry, pincode {pin} is currently not serviceable. Please provide an alternate serviceable pincode or let us know if you'd like to cancel."
-                    pending = None
-                    new_state = "AWAITING_REPLY"
-                else:
-                    pending = {
-                        "action": "address",
-                        "address_line": decision.extracted_data.address_line or masked_in,
-                        "landmark": decision.extracted_data.landmark or "",
-                        "city": decision.extracted_data.city or "",
-                        "pincode": pin,
-                    }
-                    new_state = "AWAITING_CONFIRM"
+                    serviceable = False
             except Exception as e:
                 log_event(awb, "PINCODE_CHECK_ERROR", {"pincode": pin, "error": str(e)}, conv_id)
+
+            if not serviceable:
+                reply_text = f"Sorry, pincode {pin} is currently not serviceable. Please provide an alternate serviceable pincode or let us know if you'd like to cancel."
+                pending = None
+                new_state = "AWAITING_REPLY"
+            else:
+                pending = {
+                    "action": "address",
+                    "address_line": decision.extracted_data.address_line or masked_in,
+                    "landmark": decision.extracted_data.landmark or "",
+                    "city": decision.extracted_data.city or "",
+                    "pincode": pin,
+                }
+                new_state = "AWAITING_CONFIRM"
 
     elif decision.intent == "SWITCH_PREPAID":
         pending = {"action": "prepaid"}
