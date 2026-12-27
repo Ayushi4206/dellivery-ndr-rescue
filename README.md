@@ -12,7 +12,7 @@ When a Cash-on-Delivery (COD) package fails to deliver on the first try (custome
 ---
 
 ## Live Demo & Access
-- **Live URL:** `https://YOUR-RENDER-URL.onrender.com` *(update after Render deploy)*
+- **Live URL:** `https://dellivery-ndr-rescue-nu-coral.vercel.app/` *(update after Render deploy)*
 - **Test Logins:** **No login required.** Open the link in an Incognito browser window to try both the **WhatsApp Simulator** and the **Ops Console** immediately.
 
 ---
