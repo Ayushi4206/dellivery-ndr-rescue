@@ -1,4 +1,4 @@
-﻿import re
+import re
 from typing import Tuple
 
 PHONE_RE = re.compile(r"(?:\+91[\-\s]?)?[6-9]\d{9}\b")

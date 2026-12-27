@@ -1,5 +1,5 @@
 import re
-﻿import json
+import json
 import os
 from datetime import datetime, timedelta, timezone
 from typing import Optional

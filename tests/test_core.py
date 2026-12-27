@@ -1,4 +1,4 @@
-﻿import pytest
+import pytest
 import httpx
 from unittest.mock import AsyncMock, MagicMock, patch
 from backend.safety import is_stop_message, mask_pii, unmask_pii, check_outbound_guardrail
