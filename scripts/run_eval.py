@@ -43,7 +43,7 @@ SCENARIOS = [
     {
         "name": "PII + Address Update (110001)",
         "lang": "en",
-        "reason": "WRONG_ADDRESS",
+        "reason": "ADDRESS_ISSUE",
         "turns": ["Call 9876543210, deliver to Flat 12B near Metro Gate 2, Delhi 110001", "Yes, update it"],
         "expected_outcome": "ADDRESS_UPDATED",
     },

@@ -69,3 +69,7 @@ async def test_tms_retries_on_500_with_same_idempotency_key():
         assert call_count == 2
         assert captured_keys[0] is not None
         assert captured_keys[0] == captured_keys[1]  # Exact same Idempotency-Key on retry
+
+def test_hinglish_stop_opt_out():
+    from backend.safety import is_stop_message
+    assert is_stop_message("stop bhejna band karo") is True

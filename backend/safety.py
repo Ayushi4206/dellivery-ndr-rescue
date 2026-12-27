@@ -8,7 +8,7 @@ UNIT_RE = re.compile(
     re.IGNORECASE,
 )
 STOP_RE = re.compile(
-    r"(?:^\s*stop\s*$|\bstop\s+messag|\bstop\s+text|\bunsubscribe\b|\bopt[\s-]?out\b|बंद\s*करो|मैसेज\s*मत|நிறுத்து)",
+    r"(?:^\s*stop\s*$|\bstop\s+(?:messag|text|bhejn|karo)|\bband\s*karo\b|\bunsubscribe\b|\bopt[\s-]?out\b|बंद\s*करो|मैसेज\s*मत|நிறுத்து)",
     re.IGNORECASE,
 )
 FORBIDDEN_PROMISE_RE = re.compile(
