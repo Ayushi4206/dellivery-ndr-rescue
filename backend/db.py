@@ -2,8 +2,9 @@
 import json
 import os
 from datetime import datetime, timezone
+import os
 
-DB_PATH = os.getenv("DATABASE_PATH", "./ndr_rescue.db")
+DB_PATH = "/tmp/ndr_rescue.db" if os.environ.get("VERCEL") else "ndr_rescue.db"
 
 def get_conn():
     conn = sqlite3.connect(DB_PATH, check_same_thread=False)
